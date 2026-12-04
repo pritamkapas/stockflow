@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body class="detail-body"><main class="detail-card">
+<a href="{{ url_for('index') }}" class="back">← Back to Dashboard</a>
+<h1>Product Details</h1><p class="muted-text">Registered inventory item</p>
+<div class="detail-grid"><span>Product Name</span><strong>{{ product['product_name'] }}</strong>
+<span>SKU</span><strong>{{ product['sku'] }}</strong><span>Category</span><strong>{{ product['category'] }}</strong>
+<span>Price</span><strong>${{ '%.2f'|format(product['price']) }}</strong><span>Created</span><strong>{{ product['created_at'] }}</strong></div>
+<div class="barcode-preview"><img src="{{ url_for('static', filename='barcodes/' + product['barcode_file']) }}" alt="Barcode"><h3>{{ product['sku'] }}</h3></div>
+<a class="button blue-button" href="{{ url_for('download_barcode', filename=product['barcode_file']) }}">↓ Download Barcode</a>
+</main></body></html>

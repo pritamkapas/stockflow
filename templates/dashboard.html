@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Barcode Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">▣</span><span>Stock<span class="accent">Flow</span></span></div>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav active" href="{{ url_for('index') }}">▦ &nbsp; Dashboard</a>
+    <a class="nav" href="#inventory">▤ &nbsp; Inventory</a>
+    <div class="side-bottom">Product Registration<br><small>Barcode Management System</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">INVENTORY MANAGEMENT</div><h1>Product Dashboard</h1></div>
+      <div class="profile"><span class="avatar">A</span><span>Admin</span></div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="stats">
+      <div class="stat-card"><div class="stat-icon blue">▦</div><div><p>Total Products</p><strong>{{ total }}</strong></div></div>
+      <div class="stat-card"><div class="stat-icon green">▥</div><div><p>Generated Barcodes</p><strong>{{ generated }}</strong></div></div>
+      <div class="stat-card"><div class="stat-icon orange">◷</div><div><p>Recent Activity</p><strong>{{ recent|length }} <small>latest</small></strong></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Product Registration</h2><p>Add a product and generate its unique barcode</p></div><span class="cube">◆</span></div>
+      <form action="{{ url_for('generate') }}" method="POST" class="product-form">
+        <label>Product Name<input name="product_name" placeholder="e.g. Wireless Mouse" required></label>
+        <label>SKU<input name="sku" placeholder="e.g. WM-001" required></label>
+        <label>Category<select name="category" required><option value="">Select category</option><option>Electronics</option><option>Accessories</option><option>Clothing</option><option>Home & Kitchen</option><option>Other</option></select></label>
+        <label>Price (USD)<input name="price" type="number" min="0" step="0.01" placeholder="29.99" required></label>
+        <button class="primary full" type="submit">▥ &nbsp; Generate Barcode</button>
+      </form>
+    </section>
+
+    <section class="panel preview-panel">
+      <div class="panel-heading"><div><h2>Barcode Preview</h2><p>Generated barcode images appear in the inventory below</p></div></div>
+      {% if products %}
+        {% set p = products[0] %}
+        <div class="barcode-preview">
+          <img src="{{ url_for('static', filename='barcodes/' + p['barcode_file']) }}" alt="Barcode for {{ p['sku'] }}">
+          <h3>{{ p['sku'] }}</h3><p>{{ p['product_name'] }} · ${{ '%.2f'|format(p['price']) }}</p>
+        </div>
+        <div class="actions">
+          <a class="button blue-button" href="{{ url_for('download_barcode', filename=p['barcode_file']) }}">↓ Download</a>
+          <button class="button green-button" onclick="window.print()">▣ Print</button>
+          <button class="button gray-button" onclick="document.querySelector('.barcode-preview').classList.toggle('muted')">Clear Preview</button>
+        </div>
+      {% else %}
+        <div class="empty-preview">▥<p>Your barcode preview will appear here</p></div>
+      {% endif %}
+    </section>
+
+    <section class="panel" id="inventory">
+      <div class="panel-heading"><div><h2>Inventory</h2><p>All registered products</p></div><span class="count">{{ products|length }} products</span></div>
+      {% if products %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Product Name</th><th>SKU</th><th>Category</th><th>Price</th><th>Barcode</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for p in products %}
+          <tr>
+            <td>{{ loop.index }}</td><td class="product-cell">{{ p['product_name'] }}</td><td>{{ p['sku'] }}</td><td><span class="tag">{{ p['category'] }}</span></td><td>${{ '%.2f'|format(p['price']) }}</td>
+            <td><a href="{{ url_for('download_barcode', filename=p['barcode_file']) }}">Download PNG</a></td>
+            <td class="row-actions"><a class="view" href="{{ url_for('view_product', product_id=p['id']) }}" title="View">View</a>
+            <form action="{{ url_for('delete_product', product_id=p['id']) }}" method="POST" onsubmit="return confirm('Delete this product?')"><button class="delete" title="Delete">×</button></form></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+        <div class="empty-table">No products yet. Add your first product above.</div>
+      {% endif %}
+    </section>
+    <footer>StockFlow · Product Registration & Barcode Generator</footer>
+  </main>
+</body>
+</html>
